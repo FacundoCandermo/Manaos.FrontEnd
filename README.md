@@ -14,7 +14,9 @@ npm install
 quasar dev
 ```
 
-La app espera la API de Manaos corriendo en `https://localhost:5001` (ver `src/boot/axios.ts`).
+La app necesita la API de Manaos ([Manaos.WebApi](https://github.com/FacundoCandermo/Manaos.WebApi)) corriendo en `https://localhost:5001` (ver `src/boot/axios.ts`).
+
+Para ingresar hace falta un usuario creado con `POST api/Auth/Register` desde Swagger (`https://localhost:5001/swagger`).
 
 ### Lint de los archivos
 ```bash
