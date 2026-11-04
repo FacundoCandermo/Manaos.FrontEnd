@@ -6,7 +6,6 @@ const routes: RouteRecordRaw[] = [
     component: () => import('layouts/MainLayout.vue'),
     children: [
       { path: '', component: () => import('pages/IndexPage.vue') },
-      { path: '/login', component: () => import('pages/Auth/LoginPage.vue') },
       // requiresAuth: el guard del router (router/index.ts) exige sesion iniciada
       { path: '/categorias', component: () => import('pages/Categoria/CategoriasPage.vue'), meta: { requiresAuth: true } },
       { path: '/productos', component: () => import('pages/Producto/ProductosPage.vue'), meta: { requiresAuth: true } },

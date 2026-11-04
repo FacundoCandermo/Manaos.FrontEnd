@@ -1,8 +1,9 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+    <q-header elevated :class="{ 'fondo-bloqueado': !auth.isAuthenticated }">
       <q-toolbar>
         <q-btn
+          v-if="auth.isAuthenticated"
           flat
           dense
           round
@@ -15,7 +16,6 @@
           Manaos
         </q-toolbar-title>
 
-        <!-- Con sesion: nombre de usuario y boton para salir. Sin sesion: boton para ingresar -->
         <template v-if="auth.isAuthenticated">
           <!-- Campana de alertas: cantidad de faltantes del galpon principal -->
           <q-btn flat round dense icon="notifications" class="q-mr-sm">
@@ -54,11 +54,11 @@
           <span class="q-mr-md">{{ auth.userName }}</span>
           <q-btn flat dense label="Salir" icon="logout" @click="onLogout" />
         </template>
-        <q-btn v-else flat dense label="Ingresar" icon="login" to="/login" />
       </q-toolbar>
     </q-header>
 
     <q-drawer
+      v-if="auth.isAuthenticated"
       v-model="leftDrawerOpen"
       show-if-above
       bordered
@@ -78,16 +78,27 @@
       </q-list>
     </q-drawer>
 
-    <q-page-container>
+    <q-page-container :class="{ 'fondo-bloqueado': !auth.isAuthenticated }">
       <router-view />
     </q-page-container>
+
+    <LoginModal />
   </q-layout>
 </template>
+
+<style scoped>
+.fondo-bloqueado {
+  filter: blur(4px);
+  pointer-events: none;
+  user-select: none;
+}
+</style>
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
+import LoginModal from 'components/Auth/LoginModal.vue';
 import { useAuthStore } from 'stores/auth';
 import { useReposicionStore } from 'stores/reposicion';
 
@@ -98,7 +109,7 @@ const router = useRouter();
 async function onLogout() {
   reposicion.detenerRevision();
   auth.logout();
-  await router.push('/login');
+  await router.push('/');
 }
 
 // La revision periodica de faltantes corre solo mientras hay sesion
