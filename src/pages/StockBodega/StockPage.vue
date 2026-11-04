@@ -110,6 +110,7 @@ import type { QTableColumn } from 'quasar';
 import { useStockBodegaStore } from 'stores/stockBodega';
 import { useProductoStore } from 'stores/producto';
 import { useBodegaStore } from 'stores/bodega';
+import { useReposicionStore } from 'stores/reposicion';
 import type { StockBodegaResponseDto } from 'src/models/StockBodega/StockBodegaResponseDto';
 import StockBodegaCreate from 'src/components/StockBodega/StockBodegaCreate.vue';
 import { notificarError } from 'src/utils/notificar';
@@ -117,6 +118,7 @@ import { notificarError } from 'src/utils/notificar';
 const stockBodegaStore = useStockBodegaStore();
 const productoStore = useProductoStore();
 const bodegaStore = useBodegaStore();
+const reposicionStore = useReposicionStore();
 
 const filtro = ref('');
 const bodegaFiltro = ref<number | null>(null);
@@ -165,14 +167,21 @@ function recargar() {
 }
 
 async function guardarCantidad(row: StockBodegaResponseDto, cantidad: number) {
-  await stockBodegaStore.update(row.id, {
-    idProducto: row.idProducto,
-    idBodega: row.idBodega,
-    cantidad,
-    stockMinimo: row.stockMinimo,
-    stockMaximo: row.stockMaximo,
-  });
-  recargar();
+  try {
+    await stockBodegaStore.update(row.id, {
+      idProducto: row.idProducto,
+      idBodega: row.idBodega,
+      cantidad,
+      stockMinimo: row.stockMinimo,
+      stockMaximo: row.stockMaximo,
+    });
+    // El stock cambio: se revisan los faltantes del galpon principal
+    void reposicionStore.revisarAhora();
+  } catch {
+    notificarError('No se pudo guardar la cantidad');
+  } finally {
+    recargar();
+  }
 }
 
 function abrirAlta() {
@@ -199,6 +208,7 @@ async function eliminar() {
   try {
     if (idABorrar.value !== null) {
       await stockBodegaStore.borrar(idABorrar.value);
+      void reposicionStore.revisarAhora();
     }
   } catch {
     notificarError('No se pudo eliminar el stock. Verificá que no tenga movimientos asociados.');

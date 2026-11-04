@@ -45,12 +45,13 @@ export const useSolicitudReposicionStore = defineStore('solicitudReposicion', ()
     }
   }
 
-  /** POST api/SolicitudesReposicion */
-  async function create(solicitud: SolicitudReposicionRequestDto) {
+  /** POST api/SolicitudesReposicion. Devuelve el id creado (la API responde Ok(id)). */
+  async function create(solicitud: SolicitudReposicionRequestDto): Promise<number> {
     loading.value = true;
     try {
-      await api.post('/SolicitudesReposicion', solicitud);
+      const { data } = await api.post<number>('/SolicitudesReposicion', solicitud);
       notificarExito('Solicitud de reposición creada');
+      return data;
     } finally {
       loading.value = false;
     }

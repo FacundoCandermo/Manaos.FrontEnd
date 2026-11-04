@@ -12,6 +12,25 @@
         <div class="text-caption text-grey q-mb-sm">Usá el menú para navegar por las secciones</div>
       </q-card-section>
 
+      <!-- Con sesion: resumen de faltantes del galpon principal -->
+      <q-card-section v-if="auth.isAuthenticated">
+        <q-card flat bordered class="q-pa-sm">
+          <div class="row items-center">
+            <q-icon
+              name="notifications"
+              size="md"
+              :color="reposicion.faltantes.length > 0 ? 'negative' : 'positive'"
+            />
+            <div class="q-ml-sm text-left">
+              <div class="text-subtitle2">Faltantes del galpón principal</div>
+              <div class="text-h6">{{ reposicion.faltantes.length }}</div>
+            </div>
+            <q-space />
+            <q-btn flat color="primary" label="Ver alertas" to="/reposicion/alertas" />
+          </div>
+        </q-card>
+      </q-card-section>
+
       <q-card-section v-else>
         <div class="text-subtitle1">Inicia sesion para gestionar el stock</div>
         <q-btn label="Ingresar" icon="login" color="primary" class="q-mt-md" to="/login" />
@@ -22,6 +41,8 @@
 
 <script setup lang="ts">
 import { useAuthStore } from 'stores/auth';
+import { useReposicionStore } from 'stores/reposicion';
 
 const auth = useAuthStore();
+const reposicion = useReposicionStore();
 </script>

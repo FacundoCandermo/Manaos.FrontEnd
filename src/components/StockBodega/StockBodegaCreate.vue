@@ -81,6 +81,7 @@ import type { QForm } from 'quasar';
 import { useStockBodegaStore } from 'stores/stockBodega';
 import { useProductoStore } from 'stores/producto';
 import { useBodegaStore } from 'stores/bodega';
+import { useReposicionStore } from 'stores/reposicion';
 import type { StockBodegaRequestDto } from 'src/models/StockBodega/StockBodegaRequestDto';
 import { notificarError } from 'src/utils/notificar';
 
@@ -91,6 +92,7 @@ const emit = defineEmits<{ (e: 'close'): void }>();
 const stockBodegaStore = useStockBodegaStore();
 const productoStore = useProductoStore();
 const bodegaStore = useBodegaStore();
+const reposicionStore = useReposicionStore();
 const formRef = ref<QForm | null>(null);
 
 // El formulario completa el mismo DTO que viaja a la API
@@ -130,6 +132,8 @@ async function onSubmit() {
     } else {
       await stockBodegaStore.create(form.value);
     }
+    // El stock cambio: se revisan los faltantes del galpon principal
+    void reposicionStore.revisarAhora();
     emit('close');
   } catch {
     notificarError('No se pudo guardar el stock');

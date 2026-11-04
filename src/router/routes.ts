@@ -21,6 +21,8 @@ const routes: RouteRecordRaw[] = [
       { path: '/pedidos/:id/detalle', component: () => import('pages/Pedido/PedidoDetallePage.vue'), meta: { requiresAuth: true } },
       { path: '/solicitudes-reposicion', component: () => import('pages/SolicitudReposicion/SolicitudesReposicionPage.vue'), meta: { requiresAuth: true } },
       { path: '/solicitudes-reposicion/:id/detalle', component: () => import('pages/SolicitudReposicion/SolicitudReposicionDetallePage.vue'), meta: { requiresAuth: true } },
+      { path: '/reposicion/alertas', component: () => import('pages/Reposicion/AlertasPage.vue'), meta: { requiresAuth: true } },
+      { path: '/reposicion/parametros', component: () => import('pages/Reposicion/ParametrosPage.vue'), meta: { requiresAuth: true } },
     ],
   },
 

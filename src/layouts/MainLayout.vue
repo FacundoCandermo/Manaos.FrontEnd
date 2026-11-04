@@ -17,6 +17,39 @@
 
         <!-- Con sesion: nombre de usuario y boton para salir. Sin sesion: boton para ingresar -->
         <template v-if="auth.isAuthenticated">
+          <!-- Campana de alertas: cantidad de faltantes del galpon principal -->
+          <q-btn flat round dense icon="notifications" class="q-mr-sm">
+            <q-badge v-if="reposicion.faltantes.length > 0" color="red" floating>
+              {{ reposicion.faltantes.length }}
+            </q-badge>
+            <q-tooltip>Alertas de reposición</q-tooltip>
+            <q-menu>
+              <q-list style="min-width: 300px">
+                <q-item-label header>Faltantes del galpón principal</q-item-label>
+                <q-item v-if="reposicion.faltantes.length === 0">
+                  <q-item-section class="text-grey">No hay faltantes</q-item-section>
+                </q-item>
+                <q-item v-for="f in reposicion.faltantes" :key="f.idProducto">
+                  <q-item-section>
+                    <q-item-label>{{ f.nombreProducto }}</q-item-label>
+                    <q-item-label caption>Actual {{ f.cantidad }} / mínimo {{ f.stockMinimo }}</q-item-label>
+                  </q-item-section>
+                  <q-item-section side>Sugerida {{ f.cantidadSugerida }}</q-item-section>
+                </q-item>
+                <q-separator />
+                <q-item>
+                  <q-btn
+                    v-close-popup
+                    flat
+                    color="primary"
+                    label="Revisar solicitud"
+                    class="full-width"
+                    to="/reposicion/alertas"
+                  />
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
           <q-icon name="person" class="q-mr-xs" />
           <span class="q-mr-md">{{ auth.userName }}</span>
           <q-btn flat dense label="Salir" icon="logout" @click="onLogout" />
@@ -52,18 +85,43 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
 import { useAuthStore } from 'stores/auth';
+import { useReposicionStore } from 'stores/reposicion';
 
 const auth = useAuthStore();
+const reposicion = useReposicionStore();
 const router = useRouter();
 
 async function onLogout() {
+  reposicion.detenerRevision();
   auth.logout();
   await router.push('/login');
 }
+
+// La revision periodica de faltantes corre solo mientras hay sesion
+onMounted(() => {
+  if (auth.isAuthenticated) {
+    reposicion.iniciarRevision();
+  }
+});
+
+watch(
+  () => auth.isAuthenticated,
+  (conSesion) => {
+    if (conSesion) {
+      reposicion.iniciarRevision();
+    } else {
+      reposicion.detenerRevision();
+    }
+  },
+);
+
+onUnmounted(() => {
+  reposicion.detenerRevision();
+});
 
 const gruposMenu: { header: string; links: EssentialLinkProps[] }[] = [
   {
