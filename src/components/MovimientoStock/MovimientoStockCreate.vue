@@ -80,6 +80,7 @@
         <q-input
           v-model="form.observaciones"
           label="Observaciones"
+          hint="Opcional"
           type="textarea"
           outlined
           class="q-mb-sm"
@@ -111,6 +112,7 @@ import { useBodegaStore } from 'stores/bodega';
 import type { MovimientoStockRequestDto } from 'src/models/MovimientoStock/MovimientoStockRequestDto';
 import { TipoMovimientoStockOptions } from 'src/models/Enums';
 import { notificarError } from 'src/utils/notificar';
+import { vacioANull } from 'src/utils/vacioANull';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -155,11 +157,15 @@ async function onSubmit() {
   if (!valido) {
     return;
   }
+  const dto: MovimientoStockRequestDto = {
+    ...form.value,
+    observaciones: vacioANull(form.value.observaciones),
+  };
   try {
     if (props.editId) {
-      await movimientoStockStore.update(props.editId, form.value);
+      await movimientoStockStore.update(props.editId, dto);
     } else {
-      await movimientoStockStore.create(form.value);
+      await movimientoStockStore.create(dto);
     }
     emit('close');
   } catch {

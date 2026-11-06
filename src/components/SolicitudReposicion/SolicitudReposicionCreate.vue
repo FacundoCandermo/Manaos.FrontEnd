@@ -42,6 +42,7 @@
         <q-input
           v-model="form.observaciones"
           label="Observaciones"
+          hint="Opcional"
           type="textarea"
           outlined
           class="q-mb-sm"
@@ -70,6 +71,7 @@ import { useSolicitudReposicionStore } from 'stores/solicitudReposicion';
 import type { SolicitudReposicionRequestDto } from 'src/models/SolicitudReposicion/SolicitudReposicionRequestDto';
 import { EstadoSolicitudReposicionOptions } from 'src/models/Enums';
 import { notificarError } from 'src/utils/notificar';
+import { vacioANull } from 'src/utils/vacioANull';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -105,11 +107,15 @@ async function onSubmit() {
   if (!valido) {
     return;
   }
+  const dto: SolicitudReposicionRequestDto = {
+    ...form.value,
+    observaciones: vacioANull(form.value.observaciones),
+  };
   try {
     if (props.editId) {
-      await solicitudReposicionStore.update(props.editId, form.value);
+      await solicitudReposicionStore.update(props.editId, dto);
     } else {
-      await solicitudReposicionStore.create(form.value);
+      await solicitudReposicionStore.create(dto);
     }
     emit('close');
   } catch {

@@ -22,10 +22,10 @@ export const useDetallePedidoStore = defineStore('detallePedido', () => {
       detallesPedido.value = [];
       if (isAxiosError(e)) {
         error.value = e.response
-          ? `Error ${e.response.status} al obtener los renglones de pedido`
+          ? `Error ${e.response.status} al obtener los productos de pedido`
           : 'No se pudo conectar con la API';
       } else {
-        error.value = 'Error inesperado al obtener los renglones de pedido';
+        error.value = 'Error inesperado al obtener los productos de pedido';
       }
     } finally {
       loading.value = false;
@@ -50,7 +50,7 @@ export const useDetallePedidoStore = defineStore('detallePedido', () => {
     loading.value = true;
     try {
       await api.post('/DetallesPedidos', detalle);
-      notificarExito('Renglón creado');
+      notificarExito('Productocreado');
     } finally {
       loading.value = false;
     }
@@ -61,7 +61,7 @@ export const useDetallePedidoStore = defineStore('detallePedido', () => {
     loading.value = true;
     try {
       await api.put(`/DetallesPedidos?Id=${id}`, detalle);
-      notificarExito('Renglón modificado');
+      notificarExito('Productomodificado');
     } finally {
       loading.value = false;
     }
@@ -72,7 +72,7 @@ export const useDetallePedidoStore = defineStore('detallePedido', () => {
     loading.value = true;
     try {
       await api.delete(`/DetallesPedidos?Id=${id}`);
-      notificarExito('Renglón eliminado');
+      notificarExito('Productoeliminado');
     } finally {
       loading.value = false;
     }

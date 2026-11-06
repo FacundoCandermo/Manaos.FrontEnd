@@ -1,7 +1,7 @@
 <template>
   <q-card style="min-width: 420px">
     <q-card-section>
-      <div class="text-h6">{{ editId ? 'Editar renglón' : 'Nuevo renglón' }}</div>
+      <div class="text-h6">{{ editId ? 'Editar producto' : 'Nuevo producto' }}</div>
     </q-card-section>
     <q-separator />
 
@@ -123,7 +123,7 @@ async function onSubmit() {
     }
     emit('close');
   } catch {
-    notificarError('No se pudo guardar el renglón');
+    notificarError('No se pudo guardar el producto');
   }
 }
 </script>

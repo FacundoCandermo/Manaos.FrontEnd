@@ -32,6 +32,7 @@
         <q-input
           v-model="form.observaciones"
           label="Observaciones"
+          hint="Opcional"
           type="textarea"
           outlined
           class="q-mb-sm"
@@ -110,6 +111,7 @@ import { useSolicitudReposicionStore } from 'stores/solicitudReposicion';
 import { useDetalleSolicitudReposicionStore } from 'stores/detalleSolicitudReposicion';
 import type { SolicitudReposicionRequestDto } from 'src/models/SolicitudReposicion/SolicitudReposicionRequestDto';
 import { notificarError, notificarExito } from 'src/utils/notificar';
+import { vacioANull } from 'src/utils/vacioANull';
 
 interface RenglonBorrador {
   idProducto: number
@@ -176,7 +178,10 @@ async function onConfirmar() {
   guardando.value = true;
   try {
     // Primero la cabecera (devuelve el id) y despues un renglon por producto
-    const idSolicitud = await solicitudReposicionStore.create(form.value);
+    const idSolicitud = await solicitudReposicionStore.create({
+      ...form.value,
+      observaciones: vacioANull(form.value.observaciones),
+    });
     for (const renglon of renglones.value) {
       await detalleSolicitudReposicionStore.create({
         idSolicitudReposicion: idSolicitud,

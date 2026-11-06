@@ -20,14 +20,19 @@
         <q-input
           v-model="form.cuit"
           label="CUIT"
+          mask="##-########-#"
+          hint="Ej: 30-12345678-9"
           outlined
           class="q-mb-sm"
           :maxlength="13"
           counter
+          lazy-rules
+          :rules="[(v: string) => !v || v.length === 13 || 'El CUIT debe tener 13 caracteres']"
         />
         <q-input
           v-model="form.telefono"
           label="Teléfono"
+          hint="Opcional"
           outlined
           class="q-mb-sm"
           :maxlength="30"
@@ -36,6 +41,7 @@
         <q-input
           v-model="form.email"
           label="Email"
+          hint="Opcional"
           type="email"
           outlined
           class="q-mb-sm"
@@ -47,6 +53,7 @@
         <q-input
           v-model="form.direccion"
           label="Dirección"
+          hint="Opcional"
           outlined
           class="q-mb-sm"
           :maxlength="200"
@@ -73,6 +80,7 @@ import type { QForm } from 'quasar';
 import { useClienteStore } from 'stores/cliente';
 import type { ClienteRequestDto } from 'src/models/Cliente/ClienteRequestDto';
 import { notificarError } from 'src/utils/notificar';
+import { vacioANull } from 'src/utils/vacioANull';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -111,11 +119,18 @@ async function onSubmit() {
   if (!valido) {
     return;
   }
+  const dto: ClienteRequestDto = {
+    nombre: form.value.nombre,
+    cuit: vacioANull(form.value.cuit),
+    telefono: vacioANull(form.value.telefono),
+    email: vacioANull(form.value.email),
+    direccion: vacioANull(form.value.direccion),
+  };
   try {
     if (props.editId) {
-      await clienteStore.update(props.editId, form.value);
+      await clienteStore.update(props.editId, dto);
     } else {
-      await clienteStore.create(form.value);
+      await clienteStore.create(dto);
     }
     emit('close');
   } catch {

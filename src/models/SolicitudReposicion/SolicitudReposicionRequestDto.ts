@@ -2,5 +2,5 @@
 export interface SolicitudReposicionRequestDto {
   fecha: string
   estado: number
-  observaciones?: string
+  observaciones?: string | null
 }

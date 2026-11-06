@@ -5,5 +5,5 @@ export interface MovimientoStockRequestDto {
   tipo: number
   cantidad: number
   fecha: string
-  observaciones?: string
+  observaciones?: string | null
 }

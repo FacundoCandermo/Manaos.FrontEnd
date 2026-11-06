@@ -21,10 +21,10 @@
 
     <q-card class="q-pa-md">
       <div class="row items-center q-gutter-sm">
-        <div class="text-h6">Renglones</div>
+        <div class="text-h6">Productos</div>
         <q-space />
         <q-btn round unelevated color="primary" icon="add" @click="abrirAlta">
-          <q-tooltip>Nuevo renglón</q-tooltip>
+          <q-tooltip>Nuevo producto</q-tooltip>
         </q-btn>
         <q-btn flat round icon="refresh" :loading="detalleSolicitudReposicionStore.loading" @click="recargarRenglones">
           <q-tooltip>Actualizar</q-tooltip>
@@ -41,8 +41,8 @@
           row-key="id"
           :loading="detalleSolicitudReposicionStore.loading"
           :rows-per-page-options="[10, 20, 50, 0]"
-          no-data-label="No hay renglones para mostrar"
-          loading-label="Cargando renglones..."
+          no-data-label="No hay productos para mostrar"
+          loading-label="Cargando productos..."
         >
           <template #body-cell-acciones="props">
             <q-td class="text-right">
@@ -74,7 +74,7 @@
           <q-icon name="warning" color="warning" size="sm" class="q-mr-sm" />
           <span class="text-h6">Confirmar</span>
         </q-card-section>
-        <q-card-section>Se va a eliminar el renglón. Esta accion no se puede deshacer.</q-card-section>
+        <q-card-section>Se va a eliminar el producto. Esta accion no se puede deshacer.</q-card-section>
         <q-card-actions align="right">
           <q-btn flat label="Cancelar" v-close-popup />
           <q-btn flat label="Eliminar" color="negative" @click="eliminar" />
@@ -163,7 +163,7 @@ async function eliminar() {
       await detalleSolicitudReposicionStore.borrar(idABorrar.value);
     }
   } catch {
-    notificarError('No se pudo eliminar el renglón');
+    notificarError('No se pudo eliminar el producto');
   } finally {
     confirmandoBaja.value = false;
     recargarRenglones();

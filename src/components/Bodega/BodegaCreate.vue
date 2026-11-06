@@ -20,6 +20,7 @@
         <q-input
           v-model="form.direccion"
           label="Dirección"
+          hint="Opcional"
           outlined
           class="q-mb-sm"
           :maxlength="200"
@@ -47,6 +48,7 @@ import type { QForm } from 'quasar';
 import { useBodegaStore } from 'stores/bodega';
 import type { BodegaRequestDto } from 'src/models/Bodega/BodegaRequestDto';
 import { notificarError } from 'src/utils/notificar';
+import { vacioANull } from 'src/utils/vacioANull';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -81,11 +83,12 @@ async function onSubmit() {
   if (!valido) {
     return;
   }
+  const dto: BodegaRequestDto = { ...form.value, direccion: vacioANull(form.value.direccion) };
   try {
     if (props.editId) {
-      await bodegaStore.update(props.editId, form.value);
+      await bodegaStore.update(props.editId, dto);
     } else {
-      await bodegaStore.create(form.value);
+      await bodegaStore.create(dto);
     }
     emit('close');
   } catch {
