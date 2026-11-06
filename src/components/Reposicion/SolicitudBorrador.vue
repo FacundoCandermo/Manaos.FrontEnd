@@ -2,7 +2,7 @@
   <q-card style="min-width: 560px; max-width: 90vw">
     <q-card-section>
       <div class="text-h6">Solicitud de reposición (borrador)</div>
-      <div class="text-caption text-grey">Revisá los renglones antes de confirmar. Nada se guarda hasta confirmar.</div>
+      <div class="text-caption text-grey">Revisá los productos antes de confirmar. Nada se guarda hasta confirmar.</div>
     </q-card-section>
     <q-separator />
 
@@ -41,14 +41,14 @@
         />
 
         <div class="row items-center q-mt-md q-mb-sm">
-          <div class="text-subtitle1">Renglones</div>
+          <div class="text-subtitle1">Productos</div>
           <q-space />
           <q-btn flat dense color="primary" icon="refresh" label="Recalcular sugerencia" :loading="reposicionStore.loading" @click="recalcular" />
         </div>
 
         <q-list bordered separator>
           <q-item v-if="renglones.length === 0">
-            <q-item-section class="text-grey">No hay renglones. Agregá al menos un producto.</q-item-section>
+            <q-item-section class="text-grey">No hay productos. Agregá al menos un producto.</q-item-section>
           </q-item>
           <q-item v-for="(renglon, index) in renglones" :key="renglon.idProducto">
             <q-item-section>{{ renglon.nombreProducto }}</q-item-section>
@@ -65,7 +65,7 @@
             </q-item-section>
             <q-item-section side>
               <q-btn dense flat round color="negative" icon="delete" @click="quitarRenglon(index)">
-                <q-tooltip>Quitar renglón</q-tooltip>
+                <q-tooltip>Quitar producto</q-tooltip>
               </q-btn>
             </q-item-section>
           </q-item>

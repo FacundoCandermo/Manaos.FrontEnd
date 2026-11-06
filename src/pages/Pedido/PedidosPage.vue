@@ -70,7 +70,7 @@
           <span class="text-h6">Confirmar</span>
         </q-card-section>
         <q-card-section>
-          Se va a eliminar el pedido. Se eliminarán también sus renglones. Esta accion no se puede deshacer.
+          Se va a eliminar el pedido. Se eliminarán también sus productos. Esta accion no se puede deshacer.
         </q-card-section>
         <q-card-actions align="right">
           <q-btn flat label="Cancelar" v-close-popup />
