@@ -43,8 +43,23 @@
           option-value="value"
           option-label="label"
           :options="TipoMovimientoStockOptions"
+          :hint="efectoTipo"
           lazy-rules
           :rules="[(v: number) => v !== null || 'Selecciona un tipo']"
+        />
+        <q-select
+          v-if="esTransferencia"
+          v-model="form.idBodegaDestino"
+          label="Bodega destino"
+          outlined
+          class="q-mb-sm"
+          emit-value
+          map-options
+          option-value="id"
+          option-label="nombre"
+          :options="bodegaStore.bodegas.filter((b) => b.id !== form.idBodega)"
+          lazy-rules
+          :rules="[(v: number | null) => !!v || 'Selecciona la bodega destino']"
         />
         <q-input
           v-model.number="form.cantidad"
@@ -53,7 +68,7 @@
           outlined
           class="q-mb-sm"
           lazy-rules
-          :rules="[(v: number) => (v !== null && v >= 0) || 'Ingresa una cantidad valida']"
+          :rules="[(v: number) => (v !== null && v >= 1) || 'Ingresa una cantidad mayor a 0']"
         />
         <q-input
           v-model="form.fecha"
@@ -103,12 +118,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { date } from 'quasar';
 import type { QForm } from 'quasar';
 import { useMovimientoStockStore } from 'stores/movimientoStock';
 import { useProductoStore } from 'stores/producto';
 import { useBodegaStore } from 'stores/bodega';
+import { useStockBodegaStore } from 'stores/stockBodega';
+import { useReposicionStore } from 'stores/reposicion';
 import type { MovimientoStockRequestDto } from 'src/models/MovimientoStock/MovimientoStockRequestDto';
 import { TipoMovimientoStockOptions } from 'src/models/Enums';
 import { notificarError } from 'src/utils/notificar';
@@ -121,17 +138,34 @@ const emit = defineEmits<{ (e: 'close'): void }>();
 const movimientoStockStore = useMovimientoStockStore();
 const productoStore = useProductoStore();
 const bodegaStore = useBodegaStore();
+const stockBodegaStore = useStockBodegaStore();
+const reposicionStore = useReposicionStore();
 const formRef = ref<QForm | null>(null);
+
+const TRANSFERENCIA = 4;
+
+// Efecto de cada tipo sobre el stock (mismo orden que TipoMovimientoStockOptions)
+const efectos: Record<number, string> = {
+  0: 'Suma al stock',
+  1: 'Resta del stock',
+  2: 'Fija el stock en la cantidad indicada',
+  3: 'Suma al stock',
+  4: 'Pasa de una bodega a otra',
+};
 
 // El formulario completa el mismo DTO que viaja a la API
 const form = ref<MovimientoStockRequestDto>({
   idProducto: 0,
   idBodega: 0,
+  idBodegaDestino: null,
   tipo: 0,
   cantidad: 0,
   fecha: date.formatDate(Date.now(), 'YYYY-MM-DD'),
   observaciones: '',
 });
+
+const esTransferencia = computed(() => form.value.tipo === TRANSFERENCIA);
+const efectoTipo = computed(() => efectos[form.value.tipo] ?? '');
 
 // Si es modificacion, se traen los datos actuales del movimiento
 onMounted(async () => {
@@ -142,6 +176,7 @@ onMounted(async () => {
       form.value = {
         idProducto: movimiento.idProducto,
         idBodega: movimiento.idBodega,
+        idBodegaDestino: movimiento.idBodegaDestino ?? null,
         // el Response devuelve el texto del enum; el Request espera el numero
         tipo: TipoMovimientoStockOptions.find((o) => o.label === movimiento.tipo)?.value ?? 0,
         cantidad: movimiento.cantidad,
@@ -159,6 +194,8 @@ async function onSubmit() {
   }
   const dto: MovimientoStockRequestDto = {
     ...form.value,
+    // la bodega destino solo viaja en las transferencias
+    idBodegaDestino: esTransferencia.value ? form.value.idBodegaDestino ?? null : null,
     observaciones: vacioANull(form.value.observaciones),
   };
   try {
@@ -167,6 +204,9 @@ async function onSubmit() {
     } else {
       await movimientoStockStore.create(dto);
     }
+    // El movimiento cambio el stock: se recarga y se revisan los faltantes
+    await stockBodegaStore.fetchAll();
+    void reposicionStore.revisarAhora();
     emit('close');
   } catch {
     notificarError('No se pudo guardar el movimiento');

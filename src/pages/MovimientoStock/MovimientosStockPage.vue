@@ -41,7 +41,7 @@
               <q-btn dense flat color="primary" icon="edit" @click="abrirEdicion(props.row.id)">
                 <q-tooltip>Editar</q-tooltip>
               </q-btn>
-              <q-btn dense flat color="negative" icon="delete" @click="confirmarBaja(props.row.id)">
+              <q-btn dense flat color="negative" icon="delete" @click="confirmarBaja(props.row)">
                 <q-tooltip>Eliminar</q-tooltip>
               </q-btn>
             </q-td>
@@ -66,7 +66,13 @@
           <q-icon name="warning" color="warning" size="sm" class="q-mr-sm" />
           <span class="text-h6">Confirmar</span>
         </q-card-section>
-        <q-card-section>Se va a eliminar el movimiento. Esta accion no se puede deshacer.</q-card-section>
+        <q-card-section>
+          Se va a eliminar el movimiento. Esta accion no se puede deshacer.
+          <div v-if="borrandoAjuste" class="q-mt-sm text-warning">
+            Es un ajuste: al eliminarlo el stock no se modifica.
+          </div>
+          <div v-else class="q-mt-sm">Se revierte su efecto sobre el stock.</div>
+        </q-card-section>
         <q-card-actions align="right">
           <q-btn flat label="Cancelar" v-close-popup />
           <q-btn flat label="Eliminar" color="negative" @click="eliminar" />
@@ -82,6 +88,8 @@ import type { QTableColumn } from 'quasar';
 import { useMovimientoStockStore } from 'stores/movimientoStock';
 import { useProductoStore } from 'stores/producto';
 import { useBodegaStore } from 'stores/bodega';
+import { useStockBodegaStore } from 'stores/stockBodega';
+import { useReposicionStore } from 'stores/reposicion';
 import type { MovimientoStockResponseDto } from 'src/models/MovimientoStock/MovimientoStockResponseDto';
 import MovimientoStockCreate from 'src/components/MovimientoStock/MovimientoStockCreate.vue';
 import { notificarError } from 'src/utils/notificar';
@@ -89,12 +97,19 @@ import { notificarError } from 'src/utils/notificar';
 const movimientoStockStore = useMovimientoStockStore();
 const productoStore = useProductoStore();
 const bodegaStore = useBodegaStore();
+const stockBodegaStore = useStockBodegaStore();
+const reposicionStore = useReposicionStore();
 
 const filtro = ref('');
 const mostrarFormulario = ref(false);
 const editId = ref<number | null>(null);
 const confirmandoBaja = ref(false);
 const idABorrar = ref<number | null>(null);
+const borrandoAjuste = ref(false);
+
+function nombreBodega(id: number | null | undefined) {
+  return bodegaStore.bodegas.find((b) => b.id === id)?.nombre ?? '';
+}
 
 const columns: QTableColumn<MovimientoStockResponseDto>[] = [
   { name: 'id', label: 'Id', field: 'id', align: 'left', sortable: true },
@@ -112,7 +127,15 @@ const columns: QTableColumn<MovimientoStockResponseDto>[] = [
     field: 'idBodega',
     align: 'left',
     sortable: false,
-    format: (val: number) => bodegaStore.bodegas.find((b) => b.id === val)?.nombre ?? '',
+    format: (val: number) => nombreBodega(val),
+  },
+  {
+    name: 'destino',
+    label: 'Destino',
+    field: 'idBodegaDestino',
+    align: 'left',
+    sortable: false,
+    format: (val: number | null | undefined) => nombreBodega(val),
   },
   { name: 'tipo', label: 'Tipo', field: 'tipo', align: 'left', sortable: true },
   { name: 'cantidad', label: 'Cantidad', field: 'cantidad', align: 'right', sortable: true },
@@ -161,8 +184,9 @@ function cerrarFormulario() {
   recargar();
 }
 
-function confirmarBaja(id: number) {
-  idABorrar.value = id;
+function confirmarBaja(movimiento: MovimientoStockResponseDto) {
+  idABorrar.value = movimiento.id;
+  borrandoAjuste.value = movimiento.tipo === 'Ajuste';
   confirmandoBaja.value = true;
 }
 
@@ -170,6 +194,9 @@ async function eliminar() {
   try {
     if (idABorrar.value !== null) {
       await movimientoStockStore.borrar(idABorrar.value);
+      // Al borrar se revierte el efecto: se recarga el stock y se revisan los faltantes
+      await stockBodegaStore.fetchAll();
+      void reposicionStore.revisarAhora();
     }
   } catch {
     notificarError('No se pudo eliminar el movimiento.');
