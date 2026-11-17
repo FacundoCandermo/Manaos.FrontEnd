@@ -51,7 +51,7 @@
             <q-item-section class="text-grey">No hay productos. Agregá al menos un producto.</q-item-section>
           </q-item>
           <q-item v-for="(renglon, index) in renglones" :key="renglon.idProducto">
-            <q-item-section>{{ nombreProducto(renglon.idProducto) }}</q-item-section>
+            <q-item-section>{{ renglon.nombreProducto }}</q-item-section>
             <q-item-section side style="width: 140px">
               <q-input
                 v-model.number="renglon.cantidad"
@@ -110,7 +110,7 @@ import { useProductoStore } from 'stores/producto';
 import { useSolicitudReposicionStore } from 'stores/solicitudReposicion';
 import { useDetalleSolicitudReposicionStore } from 'stores/detalleSolicitudReposicion';
 import type { SolicitudReposicionRequestDto } from 'src/models/SolicitudReposicion/SolicitudReposicionRequestDto';
-import type { DetalleSolicitudReposicionRequestDto } from 'src/models/DetalleSolicitudReposicion/DetalleSolicitudReposicionRequestDto';
+import type { RenglonBorrador } from 'src/models/Reposicion/RenglonBorrador';
 import { notificarErrorApi, notificarExito } from 'src/utils/notificar';
 import { vacioANull } from 'src/utils/vacioANull';
 
@@ -132,12 +132,7 @@ const form = ref<SolicitudReposicionRequestDto>({
   observaciones: 'Generada por alerta de stock del galpón principal',
 });
 
-// Los renglones usan el DTO de la API; la solicitud todavia no existe, asi que va en 0 hasta confirmar
-const renglones = ref<DetalleSolicitudReposicionRequestDto[]>([]);
-
-function nombreProducto(idProducto: number) {
-  return productoStore.productos.find((p) => p.id === idProducto)?.nombre ?? '';
-}
+const renglones = ref<RenglonBorrador[]>([]);
 
 // Solo se ofrecen los productos que todavia no estan en el borrador
 const productosDisponibles = computed(() =>
@@ -147,8 +142,8 @@ const productosDisponibles = computed(() =>
 // Un renglon por faltante, con la cantidad sugerida por la API
 function armarRenglones() {
   renglones.value = reposicionStore.faltantes.map((f) => ({
-    idSolicitudReposicion: 0,
     idProducto: f.idProducto,
+    nombreProducto: f.nombreProducto,
     cantidad: f.cantidadSugerida,
   }));
 }
@@ -165,7 +160,7 @@ function quitarRenglon(index: number) {
 function agregarProducto(idProducto: number | null) {
   const producto = productoStore.productos.find((p) => p.id === idProducto);
   if (producto) {
-    renglones.value.push({ idSolicitudReposicion: 0, idProducto: producto.id, cantidad: 1 });
+    renglones.value.push({ idProducto: producto.id, nombreProducto: producto.nombre, cantidad: 1 });
   }
   productoAAgregar.value = null;
 }
@@ -183,8 +178,11 @@ async function onConfirmar() {
       observaciones: vacioANull(form.value.observaciones),
     });
     for (const renglon of renglones.value) {
-      renglon.idSolicitudReposicion = idSolicitud;
-      await detalleSolicitudReposicionStore.create(renglon);
+      await detalleSolicitudReposicionStore.create({
+        idSolicitudReposicion: idSolicitud,
+        idProducto: renglon.idProducto,
+        cantidad: renglon.cantidad,
+      });
     }
     notificarExito(`Solicitud de reposición ${idSolicitud} creada`);
     emit('close');
