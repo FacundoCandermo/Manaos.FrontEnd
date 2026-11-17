@@ -62,7 +62,7 @@ import type { QForm } from 'quasar';
 import { useDetalleOrdenCompraStore } from 'stores/detalleOrdenCompra';
 import { useProductoStore } from 'stores/producto';
 import type { DetalleOrdenCompraRequestDto } from 'src/models/DetalleOrdenCompra/DetalleOrdenCompraRequestDto';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 // editId null = alta; con numero = modificacion. idOrdenCompra es fijo, no se muestra en el form
 const props = defineProps<{ editId: number | null; idOrdenCompra: number }>();
@@ -118,8 +118,8 @@ async function onSubmit() {
       await detalleOrdenCompraStore.create(form.value);
     }
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar el producto');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar el producto');
   }
 }
 </script>

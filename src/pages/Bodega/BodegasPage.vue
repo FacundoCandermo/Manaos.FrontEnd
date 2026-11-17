@@ -83,7 +83,7 @@ import type { QTableColumn } from 'quasar';
 import { useBodegaStore } from 'stores/bodega';
 import type { BodegaResponseDto } from 'src/models/Bodega/BodegaResponseDto';
 import BodegaCreate from 'src/components/Bodega/BodegaCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const bodegaStore = useBodegaStore();
 
@@ -130,8 +130,9 @@ async function eliminar() {
     if (idABorrar.value !== null) {
       await bodegaStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError(
+  } catch (e) {
+    notificarErrorApi(
+      e,
       'No se pudo eliminar la bodega. Verificá que no tenga stock, movimientos, pedidos u órdenes de compra asociados.',
     );
   } finally {

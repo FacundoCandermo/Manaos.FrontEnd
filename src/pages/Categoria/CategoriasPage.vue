@@ -76,7 +76,7 @@ import type { QTableColumn } from 'quasar';
 import { useCategoriaStore } from 'stores/categoria';
 import type { CategoriaResponseDto } from 'src/models/Categoria/CategoriaResponseDto';
 import CategoriaCreate from 'src/components/Categoria/CategoriaCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const categoriaStore = useCategoriaStore();
 
@@ -122,8 +122,8 @@ async function eliminar() {
     if (idABorrar.value !== null) {
       await categoriaStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar la categoría. Verificá que no tenga productos asociados.');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar la categoría. Verificá que no tenga productos asociados.');
   } finally {
     confirmandoBaja.value = false;
     recargar();

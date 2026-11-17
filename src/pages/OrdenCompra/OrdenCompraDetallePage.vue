@@ -97,7 +97,7 @@ import { useBodegaStore } from 'stores/bodega';
 import type { OrdenCompraResponseDto } from 'src/models/OrdenCompra/OrdenCompraResponseDto';
 import type { DetalleOrdenCompraResponseDto } from 'src/models/DetalleOrdenCompra/DetalleOrdenCompraResponseDto';
 import DetalleOrdenCompraCreate from 'src/components/DetalleOrdenCompra/DetalleOrdenCompraCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const route = useRoute();
 const idOrden = Number(route.params.id);
@@ -203,8 +203,8 @@ async function eliminar() {
       await detalleOrdenCompraStore.borrar(idABorrar.value);
       await recargarConTotal();
     }
-  } catch {
-    notificarError('No se pudo eliminar el producto');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el producto');
   } finally {
     confirmandoBaja.value = false;
   }

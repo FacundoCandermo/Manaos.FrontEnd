@@ -67,7 +67,7 @@ import type { QForm } from 'quasar';
 import { useDetallePedidoStore } from 'stores/detallePedido';
 import { useProductoStore } from 'stores/producto';
 import type { DetallePedidoRequestDto } from 'src/models/DetallePedido/DetallePedidoRequestDto';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 // idPedido es fijo (viene de la pagina de detalle); editId null = alta, con numero = modificacion
 const props = defineProps<{ idPedido: number; editId: number | null }>();
@@ -122,8 +122,8 @@ async function onSubmit() {
       await detallePedidoStore.create(datos);
     }
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar el producto');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar el producto');
   }
 }
 </script>

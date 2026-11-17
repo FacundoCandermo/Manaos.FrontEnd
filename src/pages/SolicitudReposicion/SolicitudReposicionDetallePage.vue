@@ -94,7 +94,7 @@ import { useProductoStore } from 'stores/producto';
 import type { SolicitudReposicionResponseDto } from 'src/models/SolicitudReposicion/SolicitudReposicionResponseDto';
 import type { DetalleSolicitudReposicionResponseDto } from 'src/models/DetalleSolicitudReposicion/DetalleSolicitudReposicionResponseDto';
 import DetalleSolicitudReposicionCreate from 'src/components/DetalleSolicitudReposicion/DetalleSolicitudReposicionCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const route = useRoute();
 const router = useRouter();
@@ -162,8 +162,8 @@ async function eliminar() {
     if (idABorrar.value !== null) {
       await detalleSolicitudReposicionStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar el producto');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el producto');
   } finally {
     confirmandoBaja.value = false;
     recargarRenglones();

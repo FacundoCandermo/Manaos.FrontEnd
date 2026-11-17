@@ -91,7 +91,7 @@ import { useBodegaStore } from 'stores/bodega';
 import { useDetallePedidoStore } from 'stores/detallePedido';
 import type { PedidoResponseDto } from 'src/models/Pedido/PedidoResponseDto';
 import PedidoCreate from 'src/components/Pedido/PedidoCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const router = useRouter();
 const pedidoStore = usePedidoStore();
@@ -199,8 +199,8 @@ async function eliminar() {
       }
       await pedidoStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar el pedido.');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el pedido.');
   } finally {
     confirmandoBaja.value = false;
     recargar();

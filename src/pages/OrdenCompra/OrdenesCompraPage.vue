@@ -92,7 +92,7 @@ import { useProveedorStore } from 'stores/proveedor';
 import { useBodegaStore } from 'stores/bodega';
 import type { OrdenCompraResponseDto } from 'src/models/OrdenCompra/OrdenCompraResponseDto';
 import OrdenCompraCreate from 'src/components/OrdenCompra/OrdenCompraCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const router = useRouter();
 const ordenCompraStore = useOrdenCompraStore();
@@ -202,8 +202,8 @@ async function eliminar() {
       }
       await ordenCompraStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar la orden de compra');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar la orden de compra');
   } finally {
     confirmandoBaja.value = false;
     recargar();

@@ -87,7 +87,7 @@ import { useProductoStore } from 'stores/producto';
 import type { PedidoResponseDto } from 'src/models/Pedido/PedidoResponseDto';
 import type { DetallePedidoResponseDto } from 'src/models/DetallePedido/DetallePedidoResponseDto';
 import DetallePedidoCreate from 'src/components/DetallePedido/DetallePedidoCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const route = useRoute();
 const router = useRouter();
@@ -197,8 +197,8 @@ async function eliminar() {
     if (idABorrar.value !== null) {
       await detallePedidoStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar el producto.');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el producto.');
   } finally {
     confirmandoBaja.value = false;
     await recargarConTotal();

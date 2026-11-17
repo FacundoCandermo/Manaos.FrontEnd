@@ -117,7 +117,7 @@ import { useStockBodegaStore } from 'stores/stockBodega';
 import { useProductoStore } from 'stores/producto';
 import { useReposicionStore } from 'stores/reposicion';
 import type { StockBodegaResponseDto } from 'src/models/StockBodega/StockBodegaResponseDto';
-import { notificarError, notificarExito } from 'src/utils/notificar';
+import { notificarErrorApi, notificarExito } from 'src/utils/notificar';
 
 const bodegaStore = useBodegaStore();
 const stockBodegaStore = useStockBodegaStore();
@@ -166,8 +166,8 @@ async function cambiarPrincipal(id: number | null) {
       esPrincipal: true,
     });
     void reposicionStore.revisarAhora();
-  } catch {
-    notificarError('No se pudo cambiar el galpón principal');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo cambiar el galpón principal');
   } finally {
     recargar();
   }
@@ -184,8 +184,8 @@ async function guardar(row: StockBodegaResponseDto, stockMinimo: number, stockMa
       stockMaximo,
     });
     void reposicionStore.revisarAhora();
-  } catch {
-    notificarError('No se pudo guardar el stock');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar el stock');
   } finally {
     recargar();
   }

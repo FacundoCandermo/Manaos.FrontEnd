@@ -76,7 +76,7 @@ import type { QTableColumn } from 'quasar';
 import { useClienteStore } from 'stores/cliente';
 import type { ClienteResponseDto } from 'src/models/Cliente/ClienteResponseDto';
 import ClienteCreate from 'src/components/Cliente/ClienteCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const clienteStore = useClienteStore();
 
@@ -125,8 +125,8 @@ async function eliminar() {
     if (idABorrar.value !== null) {
       await clienteStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar el cliente. Verificá que no tenga pedidos asociados.');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el cliente. Verificá que no tenga pedidos asociados.');
   } finally {
     confirmandoBaja.value = false;
     recargar();

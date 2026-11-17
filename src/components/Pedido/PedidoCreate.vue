@@ -99,7 +99,7 @@ import { useClienteStore } from 'stores/cliente';
 import { useBodegaStore } from 'stores/bodega';
 import type { PedidoRequestDto } from 'src/models/Pedido/PedidoRequestDto';
 import { EstadoPedidoOptions } from 'src/models/Enums';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -150,8 +150,8 @@ async function onSubmit() {
       await pedidoStore.create(form.value);
     }
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar el pedido');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar el pedido');
   }
 }
 </script>

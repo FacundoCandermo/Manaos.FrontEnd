@@ -83,7 +83,7 @@ import { useProductoStore } from 'stores/producto';
 import { useBodegaStore } from 'stores/bodega';
 import { useReposicionStore } from 'stores/reposicion';
 import type { StockBodegaRequestDto } from 'src/models/StockBodega/StockBodegaRequestDto';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -135,8 +135,8 @@ async function onSubmit() {
     // El stock cambio: se revisan los faltantes del galpon principal
     void reposicionStore.revisarAhora();
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar el stock');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar el stock');
   }
 }
 </script>

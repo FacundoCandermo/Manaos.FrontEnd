@@ -92,7 +92,7 @@ import { useStockBodegaStore } from 'stores/stockBodega';
 import { useReposicionStore } from 'stores/reposicion';
 import type { MovimientoStockResponseDto } from 'src/models/MovimientoStock/MovimientoStockResponseDto';
 import MovimientoStockCreate from 'src/components/MovimientoStock/MovimientoStockCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const movimientoStockStore = useMovimientoStockStore();
 const productoStore = useProductoStore();
@@ -198,8 +198,8 @@ async function eliminar() {
       await stockBodegaStore.fetchAll();
       void reposicionStore.revisarAhora();
     }
-  } catch {
-    notificarError('No se pudo eliminar el movimiento.');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el movimiento.');
   } finally {
     confirmandoBaja.value = false;
     recargar();

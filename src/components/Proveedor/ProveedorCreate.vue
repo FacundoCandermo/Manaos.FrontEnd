@@ -79,7 +79,7 @@ import { onMounted, ref } from 'vue';
 import type { QForm } from 'quasar';
 import { useProveedorStore } from 'stores/proveedor';
 import type { ProveedorRequestDto } from 'src/models/Proveedor/ProveedorRequestDto';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 import { vacioANull } from 'src/utils/vacioANull';
 
 // editId null = alta; con numero = modificacion
@@ -133,8 +133,8 @@ async function onSubmit() {
       await proveedorStore.create(dto);
     }
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar el proveedor');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar el proveedor');
   }
 }
 </script>

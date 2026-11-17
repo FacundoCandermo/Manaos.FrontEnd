@@ -77,7 +77,7 @@ import { useProductoStore } from 'stores/producto';
 import { useCategoriaStore } from 'stores/categoria';
 import type { ProductoResponseDto } from 'src/models/Producto/ProductoResponseDto';
 import ProductoCreate from 'src/components/Producto/ProductoCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const productoStore = useProductoStore();
 const categoriaStore = useCategoriaStore();
@@ -141,8 +141,8 @@ async function eliminar() {
     if (idABorrar.value !== null) {
       await productoStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar el producto. Verificá que no tenga stock, movimientos o pedidos asociados.');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el producto. Verificá que no tenga stock, movimientos o pedidos asociados.');
   } finally {
     confirmandoBaja.value = false;
     recargar();

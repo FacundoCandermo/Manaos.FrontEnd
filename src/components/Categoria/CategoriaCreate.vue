@@ -46,7 +46,7 @@ import { onMounted, ref } from 'vue';
 import type { QForm } from 'quasar';
 import { useCategoriaStore } from 'stores/categoria';
 import type { CategoriaRequestDto } from 'src/models/Categoria/CategoriaRequestDto';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -86,8 +86,8 @@ async function onSubmit() {
       await categoriaStore.create(form.value);
     }
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar la categoría');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar la categoría');
   }
 }
 </script>

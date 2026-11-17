@@ -1,4 +1,4 @@
-// Espejo de Libros.Application.Dtos.Login.LoginUserResponseDto
+// Espejo de Manaos.Application.Dtos.Login.LoginUserResponseDto
 export interface LoginUserResponseDto {
   login: boolean
   token: string | null

@@ -69,7 +69,7 @@ import type { QForm } from 'quasar';
 import { useProductoStore } from 'stores/producto';
 import { useCategoriaStore } from 'stores/categoria';
 import type { ProductoRequestDto } from 'src/models/Producto/ProductoRequestDto';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -115,8 +115,8 @@ async function onSubmit() {
       await productoStore.create(form.value);
     }
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar el producto');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar el producto');
   }
 }
 </script>

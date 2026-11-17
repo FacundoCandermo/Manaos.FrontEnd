@@ -128,7 +128,7 @@ import { useStockBodegaStore } from 'stores/stockBodega';
 import { useReposicionStore } from 'stores/reposicion';
 import type { MovimientoStockRequestDto } from 'src/models/MovimientoStock/MovimientoStockRequestDto';
 import { TipoMovimientoStockOptions } from 'src/models/Enums';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 import { vacioANull } from 'src/utils/vacioANull';
 
 // editId null = alta; con numero = modificacion
@@ -208,8 +208,8 @@ async function onSubmit() {
     await stockBodegaStore.fetchAll();
     void reposicionStore.revisarAhora();
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar el movimiento');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar el movimiento');
   }
 }
 </script>

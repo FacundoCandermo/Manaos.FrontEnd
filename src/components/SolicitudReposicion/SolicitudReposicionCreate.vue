@@ -70,7 +70,7 @@ import type { QForm } from 'quasar';
 import { useSolicitudReposicionStore } from 'stores/solicitudReposicion';
 import type { SolicitudReposicionRequestDto } from 'src/models/SolicitudReposicion/SolicitudReposicionRequestDto';
 import { EstadoSolicitudReposicionOptions } from 'src/models/Enums';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 import { vacioANull } from 'src/utils/vacioANull';
 
 // editId null = alta; con numero = modificacion
@@ -118,8 +118,8 @@ async function onSubmit() {
       await solicitudReposicionStore.create(dto);
     }
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar la solicitud de reposición');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar la solicitud de reposición');
   }
 }
 </script>

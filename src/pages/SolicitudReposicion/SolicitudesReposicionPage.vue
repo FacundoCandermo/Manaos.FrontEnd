@@ -91,7 +91,7 @@ import { useSolicitudReposicionStore } from 'stores/solicitudReposicion';
 import { useDetalleSolicitudReposicionStore } from 'stores/detalleSolicitudReposicion';
 import type { SolicitudReposicionResponseDto } from 'src/models/SolicitudReposicion/SolicitudReposicionResponseDto';
 import SolicitudReposicionCreate from 'src/components/SolicitudReposicion/SolicitudReposicionCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const router = useRouter();
 const solicitudReposicionStore = useSolicitudReposicionStore();
@@ -175,8 +175,8 @@ async function eliminar() {
       }
       await solicitudReposicionStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar la solicitud de reposición');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar la solicitud de reposición');
   } finally {
     confirmandoBaja.value = false;
     recargar();

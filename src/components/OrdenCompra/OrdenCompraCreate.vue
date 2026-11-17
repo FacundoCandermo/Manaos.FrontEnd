@@ -96,7 +96,7 @@ import { useProveedorStore } from 'stores/proveedor';
 import { useBodegaStore } from 'stores/bodega';
 import type { OrdenCompraRequestDto } from 'src/models/OrdenCompra/OrdenCompraRequestDto';
 import { EstadoOrdenCompraOptions } from 'src/models/Enums';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 // editId null = alta; con numero = modificacion
 const props = defineProps<{ editId: number | null }>();
@@ -148,8 +148,8 @@ async function onSubmit() {
       await ordenCompraStore.create(form.value);
     }
     emit('close');
-  } catch {
-    notificarError('No se pudo guardar la orden de compra');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar la orden de compra');
   }
 }
 </script>

@@ -76,7 +76,7 @@ import type { QTableColumn } from 'quasar';
 import { useProveedorStore } from 'stores/proveedor';
 import type { ProveedorResponseDto } from 'src/models/Proveedor/ProveedorResponseDto';
 import ProveedorCreate from 'src/components/Proveedor/ProveedorCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const proveedorStore = useProveedorStore();
 
@@ -125,8 +125,8 @@ async function eliminar() {
     if (idABorrar.value !== null) {
       await proveedorStore.borrar(idABorrar.value);
     }
-  } catch {
-    notificarError('No se pudo eliminar el proveedor. Verificá que no tenga órdenes de compra asociadas.');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el proveedor. Verificá que no tenga órdenes de compra asociadas.');
   } finally {
     confirmandoBaja.value = false;
     recargar();

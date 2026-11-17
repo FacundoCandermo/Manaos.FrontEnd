@@ -113,7 +113,7 @@ import { useBodegaStore } from 'stores/bodega';
 import { useReposicionStore } from 'stores/reposicion';
 import type { StockBodegaResponseDto } from 'src/models/StockBodega/StockBodegaResponseDto';
 import StockBodegaCreate from 'src/components/StockBodega/StockBodegaCreate.vue';
-import { notificarError } from 'src/utils/notificar';
+import { notificarErrorApi } from 'src/utils/notificar';
 
 const stockBodegaStore = useStockBodegaStore();
 const productoStore = useProductoStore();
@@ -177,8 +177,8 @@ async function guardarCantidad(row: StockBodegaResponseDto, cantidad: number) {
     });
     // El stock cambio: se revisan los faltantes del galpon principal
     void reposicionStore.revisarAhora();
-  } catch {
-    notificarError('No se pudo guardar la cantidad');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo guardar la cantidad');
   } finally {
     recargar();
   }
@@ -210,8 +210,8 @@ async function eliminar() {
       await stockBodegaStore.borrar(idABorrar.value);
       void reposicionStore.revisarAhora();
     }
-  } catch {
-    notificarError('No se pudo eliminar el stock. Verificá que no tenga movimientos asociados.');
+  } catch (e) {
+    notificarErrorApi(e,'No se pudo eliminar el stock. Verificá que no tenga movimientos asociados.');
   } finally {
     confirmandoBaja.value = false;
     recargar();
