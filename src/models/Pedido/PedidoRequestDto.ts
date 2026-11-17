@@ -2,7 +2,6 @@
 export interface PedidoRequestDto {
   fecha: string
   estado: number
-  total: number
   idCliente: number
   idBodegaOrigen: number
 }

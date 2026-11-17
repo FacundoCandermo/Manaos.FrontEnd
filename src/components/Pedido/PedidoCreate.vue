@@ -69,7 +69,7 @@
           :rules="[(v: number) => !!v || 'Selecciona la bodega']"
         />
         <q-input
-          :model-value="form.total.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })"
+          :model-value="total.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })"
           label="Total"
           outlined
           class="q-mb-sm"
@@ -110,14 +110,15 @@ const clienteStore = useClienteStore();
 const bodegaStore = useBodegaStore();
 const formRef = ref<QForm | null>(null);
 
-// El formulario completa el mismo DTO que viaja a la API. El total se arranca en 0 y se recalcula desde el detalle
+// El formulario completa el mismo DTO que viaja a la API
 const form = ref<PedidoRequestDto>({
   fecha: '',
   estado: EstadoPedidoOptions[0]?.value ?? 0,
-  total: 0,
   idCliente: 0,
   idBodegaOrigen: 0,
 });
+// El total no se envia: lo calcula la API desde el detalle, aca solo se muestra
+const total = ref(0);
 
 onMounted(async () => {
   await Promise.all([clienteStore.fetchAll(), bodegaStore.fetchAll()]);
@@ -129,10 +130,10 @@ onMounted(async () => {
         fecha: pedido.fecha,
         // El Response trae el texto del enum, hay que convertirlo al numero que espera el Request
         estado: EstadoPedidoOptions.find((o) => o.label === pedido.estado)?.value ?? 0,
-        total: pedido.total,
         idCliente: pedido.idCliente,
         idBodegaOrigen: pedido.idBodegaOrigen,
       };
+      total.value = pedido.total;
     }
   }
 });

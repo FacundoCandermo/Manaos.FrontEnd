@@ -96,7 +96,6 @@ import { useProveedorStore } from 'stores/proveedor';
 import { useBodegaStore } from 'stores/bodega';
 import type { OrdenCompraResponseDto } from 'src/models/OrdenCompra/OrdenCompraResponseDto';
 import type { DetalleOrdenCompraResponseDto } from 'src/models/DetalleOrdenCompra/DetalleOrdenCompraResponseDto';
-import { EstadoOrdenCompraOptions } from 'src/models/Enums';
 import DetalleOrdenCompraCreate from 'src/components/DetalleOrdenCompra/DetalleOrdenCompraCreate.vue';
 import { notificarError } from 'src/utils/notificar';
 
@@ -182,27 +181,15 @@ function abrirEdicion(id: number) {
   mostrarFormulario.value = true;
 }
 
-// El PUT espera el DTO completo, por eso se reenvian los datos de cabecera ya cargados
-async function recalcularTotal() {
-  if (!cabecera.value) {
-    return;
-  }
-  const nuevoTotal = renglones.value.reduce((acc, r) => acc + r.cantidad * r.precioUnitario, 0);
-  const estadoNumerico = EstadoOrdenCompraOptions.find((o) => o.label === cabecera.value?.estado)?.value ?? 0;
-  await ordenCompraStore.update(idOrden, {
-    fecha: cabecera.value.fecha,
-    estado: estadoNumerico,
-    total: nuevoTotal,
-    idProveedor: cabecera.value.idProveedor,
-    idBodegaDestino: cabecera.value.idBodegaDestino,
-  });
+// La API recalcula el total al cambiar los renglones: solo se recarga para mostrarlo
+async function recargarConTotal() {
+  await detalleOrdenCompraStore.fetchAll();
   await cargarCabecera();
 }
 
 async function cerrarFormulario() {
   mostrarFormulario.value = false;
-  await detalleOrdenCompraStore.fetchAll();
-  await recalcularTotal();
+  await recargarConTotal();
 }
 
 function confirmarBaja(id: number) {
@@ -214,7 +201,7 @@ async function eliminar() {
   try {
     if (idABorrar.value !== null) {
       await detalleOrdenCompraStore.borrar(idABorrar.value);
-      await recalcularTotal();
+      await recargarConTotal();
     }
   } catch {
     notificarError('No se pudo eliminar el producto');

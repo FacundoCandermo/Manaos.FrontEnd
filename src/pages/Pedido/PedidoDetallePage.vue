@@ -86,7 +86,6 @@ import { useBodegaStore } from 'stores/bodega';
 import { useProductoStore } from 'stores/producto';
 import type { PedidoResponseDto } from 'src/models/Pedido/PedidoResponseDto';
 import type { DetallePedidoResponseDto } from 'src/models/DetallePedido/DetallePedidoResponseDto';
-import { EstadoPedidoOptions } from 'src/models/Enums';
 import DetallePedidoCreate from 'src/components/DetallePedido/DetallePedidoCreate.vue';
 import { notificarError } from 'src/utils/notificar';
 
@@ -185,7 +184,7 @@ function abrirEdicion(id: number) {
 
 async function cerrarFormulario() {
   mostrarFormulario.value = false;
-  await recalcularTotal();
+  await recargarConTotal();
 }
 
 function confirmarBaja(id: number) {
@@ -202,24 +201,13 @@ async function eliminar() {
     notificarError('No se pudo eliminar el producto.');
   } finally {
     confirmandoBaja.value = false;
-    await recalcularTotal();
+    await recargarConTotal();
   }
 }
 
-// El total del pedido se recalcula en base a los renglones vigentes y se persiste con el resto de la cabecera
-async function recalcularTotal() {
+// La API recalcula el total al cambiar los renglones: solo se recarga para mostrarlo
+async function recargarConTotal() {
   await detallePedidoStore.fetchAll();
-  if (!cabecera.value) {
-    return;
-  }
-  const nuevoTotal = renglones.value.reduce((acc, r) => acc + r.cantidad * r.precioUnitario, 0);
-  await pedidoStore.update(pedidoId, {
-    fecha: cabecera.value.fecha,
-    estado: EstadoPedidoOptions.find((o) => o.label === cabecera.value?.estado)?.value ?? 0,
-    idCliente: cabecera.value.idCliente,
-    idBodegaOrigen: cabecera.value.idBodegaOrigen,
-    total: nuevoTotal,
-  });
   const actualizado = await pedidoStore.fetchById(pedidoId);
   if (actualizado) {
     cabecera.value = actualizado;

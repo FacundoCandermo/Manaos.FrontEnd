@@ -65,9 +65,9 @@
           lazy-rules
           :rules="[(v: number) => !!v || 'Selecciona la bodega']"
         />
-        <!-- El total se calcula y persiste solo desde la pagina de detalle -->
+        <!-- El total lo calcula la API desde el detalle de la orden -->
         <q-input
-          :model-value="form.total.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })"
+          :model-value="total.toLocaleString('es-AR', { style: 'currency', currency: 'ARS' })"
           label="Total"
           outlined
           readonly
@@ -111,10 +111,11 @@ const formRef = ref<QForm | null>(null);
 const form = ref<OrdenCompraRequestDto>({
   fecha: '',
   estado: 0,
-  total: 0,
   idProveedor: 0,
   idBodegaDestino: 0,
 });
+// El total no se envia, solo se muestra
+const total = ref(0);
 
 // Si es modificacion, se traen los datos actuales de la orden
 onMounted(async () => {
@@ -127,10 +128,10 @@ onMounted(async () => {
         fecha: orden.fecha,
         // la respuesta trae el texto del estado, hay que convertirlo al numero del enum
         estado: EstadoOrdenCompraOptions.find((o) => o.label === orden.estado)?.value ?? 0,
-        total: orden.total,
         idProveedor: orden.idProveedor,
         idBodegaDestino: orden.idBodegaDestino,
       };
+      total.value = orden.total;
     }
   }
 });
