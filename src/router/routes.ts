@@ -23,6 +23,7 @@ const routes: RouteRecordRaw[] = [
       { path: '/reposicion/alertas', component: () => import('pages/Reposicion/AlertasPage.vue'), meta: { requiresAuth: true } },
       { path: '/reposicion/parametros', component: () => import('pages/Reposicion/ParametrosPage.vue'), meta: { requiresAuth: true } },
       // requiresAdmin: solo usuarios con rol Administrador
+      { path: '/usuarios', component: () => import('pages/Usuario/UsuariosPage.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
       { path: '/roles', component: () => import('pages/Rol/RolesPage.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
     ],
   },

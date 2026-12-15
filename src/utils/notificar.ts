@@ -22,8 +22,9 @@ function mensajeDeError(error: unknown): string | null {
   if (typeof data === 'string' && data.trim() !== '') {
     return data;
   }
+  // Lista de mensajes (por ejemplo, los errores de Identity): se muestran todos juntos
   if (Array.isArray(data) && typeof data[0] === 'string') {
-    return data[0];
+    return data.filter((m): m is string => typeof m === 'string').join(' ');
   }
   if (data &&typeof data === 'object' && 'errors' in data) {
     const errores = data.errors;
