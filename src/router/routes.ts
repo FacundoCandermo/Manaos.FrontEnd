@@ -22,6 +22,8 @@ const routes: RouteRecordRaw[] = [
       { path: '/solicitudes-reposicion/:id/detalle', component: () => import('pages/SolicitudReposicion/SolicitudReposicionDetallePage.vue'), meta: { requiresAuth: true } },
       { path: '/reposicion/alertas', component: () => import('pages/Reposicion/AlertasPage.vue'), meta: { requiresAuth: true } },
       { path: '/reposicion/parametros', component: () => import('pages/Reposicion/ParametrosPage.vue'), meta: { requiresAuth: true } },
+      // requiresAdmin: solo usuarios con rol Administrador
+      { path: '/roles', component: () => import('pages/Rol/RolesPage.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
     ],
   },
 
