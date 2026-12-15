@@ -51,7 +51,16 @@
             </q-menu>
           </q-btn>
           <q-icon name="person" class="q-mr-xs" />
-          <span class="q-mr-md">{{ auth.userName }}</span>
+          <span class="q-mr-sm">{{ auth.userName }}</span>
+          <span class="q-mr-md">
+            <q-badge
+              v-for="rol in auth.roles"
+              :key="rol"
+              :color="rol === 'Administrador' ? 'orange' : 'secondary'"
+              :label="rol"
+              class="q-ml-xs"
+            />
+          </span>
           <q-btn flat dense label="Salir" icon="logout" @click="onLogout" />
         </template>
       </q-toolbar>
@@ -64,7 +73,7 @@
       bordered
     >
       <q-list>
-        <template v-for="grupo in gruposMenu" :key="grupo.header">
+        <template v-for="grupo in gruposVisibles" :key="grupo.header">
           <q-item-label header>
             {{ grupo.header }}
           </q-item-label>
@@ -95,7 +104,7 @@
 </style>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue';
 import LoginModal from 'components/Auth/LoginModal.vue';
@@ -173,6 +182,19 @@ const gruposMenu: { header: string; links: EssentialLinkProps[] }[] = [
     ],
   },
 ];
+
+// Solo para administradores
+const grupoSeguridad: { header: string; links: EssentialLinkProps[] } = {
+  header: 'Seguridad',
+  links: [
+    { title: 'Usuarios', caption: 'Alta, baja y roles de usuarios', icon: 'manage_accounts', link: '/usuarios' },
+    { title: 'Roles', caption: 'Roles del sistema', icon: 'admin_panel_settings', link: '/roles' },
+  ],
+};
+
+const gruposVisibles = computed(() =>
+  auth.esAdministrador ? [...gruposMenu, grupoSeguridad] : gruposMenu,
+);
 
 const leftDrawerOpen = ref(false);
 

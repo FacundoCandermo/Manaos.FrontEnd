@@ -5,4 +5,5 @@ export interface LoginUserResponseDto {
   userName: string | null
   mail: string | null
   errores: string[] | null
+  roles: string[] | null
 }

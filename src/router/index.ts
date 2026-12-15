@@ -38,6 +38,10 @@ export default defineRouter(function (/* { store, ssrContext } */) {
     if (to.meta.requiresAuth && !auth.isAuthenticated) {
       return '/';
     }
+    // requiresAdmin: solo para usuarios con rol Administrador
+    if (to.meta.requiresAdmin && !auth.esAdministrador) {
+      return '/';
+    }
     return true;
   });
 
